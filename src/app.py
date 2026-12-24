@@ -159,7 +159,6 @@ NUM_FEATURES = [
     "lat",
     "long",
     "Construction year",
-    "service fee",
     "minimum nights",
     "number of reviews",
     "reviews per month",
@@ -185,7 +184,6 @@ FEATURE_LABELS = {
     "lat": ("Latitude", "Koordinat lintang lokasi."),
     "long": ("Longitude", "Koordinat bujur lokasi."),
     "Construction year": ("Tahun Bangunan", "Tahun properti dibangun."),
-    "service fee": ("Biaya Layanan (USD)", "Biaya layanan platform dalam USD."),
     "minimum nights": ("Minimal Malam", "Minimum malam menginap."),
     "number of reviews": ("Jumlah Ulasan", "Total ulasan diterima."),
     "reviews per month": ("Ulasan / Bulan", "Rata-rata ulasan bulanan."),
@@ -222,7 +220,6 @@ def clean_currency(series: pd.Series) -> pd.Series:
 def preprocess_dataframe(df: pd.DataFrame) -> tuple[pd.DataFrame, list[float]]:
     data = df.copy()
     data["price"] = clean_currency(data["price"])
-    data["service fee"] = clean_currency(data["service fee"])
     data = data.dropna(subset=["price"]).copy()
     data = data[(data["price"] > 0) & (data["price"] <= 2000)].copy()
 
@@ -419,15 +416,16 @@ def load_or_train_artifacts():
     if not all(p.exists() for p in required):
         train_and_save_artifacts()
 
+    xgb_model = joblib.load(ART_DIR / "xgb_model.joblib")
     return {
         "summary": json.loads((ART_DIR / "metrics_summary.json").read_text(encoding="utf-8")),
         "fnn": tf.keras.models.load_model(ART_DIR / "fnn_model.keras"),
-        "xgb": joblib.load(ART_DIR / "xgb_model.joblib"),
+        "xgb": xgb_model,
         "preprocessor": joblib.load(ART_DIR / "preprocessor.joblib"),
         "le": joblib.load(ART_DIR / "label_encoder.joblib"),
         "shap_sample": joblib.load(ART_DIR / "shap_sample.joblib"),
         "eda_df": pd.read_csv(ART_DIR / "eda_sample.csv"),
-        "explainer": shap.TreeExplainer(joblib.load(ART_DIR / "xgb_model.joblib")),
+        "explainer": shap.TreeExplainer(xgb_model),
     }
 
 
@@ -510,7 +508,7 @@ st.markdown(
         <div>
             <div class="kicker">Workspace · {nav}</div>
             <h1>Klasifikasi Kategori Harga Penginapan Airbnb New York</h1>
-            <p class="sub">Memprediksi kelas <b>Budget</b>, <b>Mid-Range</b>, dan <b>Premium</b> dengan Feedforward Neural Network, XGBoost, dan SHAP.</p>
+            <p class="sub">Memprediksi kelas <b>Budget</b>, <b>Mid-Range</b>, dan <b>Premium</b> dengan Feedforward Neural Network, XGBoost, dan SHAP (14 fitur tanpa service fee).</p>
         </div>
     </div>
     <div class="kpi-grid">
@@ -523,9 +521,6 @@ st.markdown(
     unsafe_allow_html=True,
 )
 
-# ==========================================================
-# MODE 1: SPLIT WORKSPACE (KONTROL KIRI, HASIL + SHAP KANAN)
-# ==========================================================
 if nav == "Prediksi & Penjelasan SHAP":
     left_ctrl, right_out = st.columns([1.05, 1.35], gap="large")
 
@@ -543,7 +538,6 @@ if nav == "Prediksi & Penjelasan SHAP":
                 "lat": 40.7580,
                 "long": -73.9855,
                 "Construction year": 2016.0,
-                "service fee": 195.0,
                 "minimum nights": 2.0,
                 "number of reviews": 45.0,
                 "reviews per month": 2.1,
@@ -562,7 +556,6 @@ if nav == "Prediksi & Penjelasan SHAP":
                 "lat": 40.6782,
                 "long": -73.9442,
                 "Construction year": 2008.0,
-                "service fee": 45.0,
                 "minimum nights": 3.0,
                 "number of reviews": 18.0,
                 "reviews per month": 0.9,
@@ -667,9 +660,6 @@ if nav == "Prediksi & Penjelasan SHAP":
             st.pyplot(fig)
             st.markdown("</div>", unsafe_allow_html=True)
 
-# ==========================================================
-# MODE 2: BENCHMARK & MATRIKS
-# ==========================================================
 elif nav == "Benchmark & Matriks":
     fnn_m = summary["fnn_metrics"]
     xgb_m = summary["xgb_metrics"]
@@ -727,9 +717,6 @@ elif nav == "Benchmark & Matriks":
     st.pyplot(fig_g)
     st.markdown("</div>", unsafe_allow_html=True)
 
-# ==========================================================
-# MODE 3: PETA & SEBARAN DATA
-# ==========================================================
 else:
     eda_df = artifacts["eda_df"].copy()
     st.markdown('<div class="panel">', unsafe_allow_html=True)
