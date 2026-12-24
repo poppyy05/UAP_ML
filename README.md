@@ -8,9 +8,10 @@
 [![SHAP](https://img.shields.io/badge/XAI-SHAP-red.svg)](https://shap.readthedocs.io/)
 
 <div align="center">
-  <img src="https://img.shields.io/badge/Best%20Accuracy-99.6%25-brightgreen" alt="Best Accuracy">
+  <img src="https://img.shields.io/badge/Best%20Accuracy%20(14%20Features)-43.88%25-blue" alt="Best Accuracy">
   <img src="https://img.shields.io/badge/Models-2-blue" alt="Models">
   <img src="https://img.shields.io/badge/Classes-3-purple" alt="Classes">
+  <img src="https://img.shields.io/badge/Data%20Leakage-Removed-brightgreen" alt="Leakage Removed">
 </div>
 
 ---
@@ -20,11 +21,10 @@
 - [Dataset](#-dataset)
 - [Models Architecture](#-models-architecture)
 - [Performance Comparison](#-performance-comparison)
-- [Detailed Per-Class Confusion Matrix](#-detailed-per-class-confusion-matrix)
-- [Error Analysis](#-error-analysis)
+- [Confusion Matrix (14 Features)](#-confusion-matrix-14-features)
+- [Results & Analysis](#-results--analysis)
 - [Key Features](#-key-features)
-- [Installation](#-installation)
-- [Usage](#-usage)
+- [Installation & Usage](#-installation--usage)
 - [Live Demo](#-live-demo)
 - [Project Structure](#-project-structure)
 - [Technologies Used](#-technologies-used)
@@ -39,6 +39,8 @@
 
 This project implements a **tabular machine learning and explainable AI web application** to classify nightly rental price categories of Airbnb listings in New York City into three classes: **Budget**, **Mid-Range**, and **Premium**. The system compares a **Feedforward Neural Network (FNN)** against an **XGBoost Classifier** and explains predictions locally and globally using **SHAP (SHapley Additive exPlanations)**.
 
+To ensure a fair and scientifically valid evaluation free from **data leakage**, the final pipeline removes `service fee` from the input features (using **14 active intrinsic features**).
+
 ### 🎓 Academic Context
 - **Course**: Machine Learning — Final Exam (UAP)
 - **Institution**: University of Muhammadiyah Malang
@@ -48,7 +50,7 @@ This project implements a **tabular machine learning and explainable AI web appl
 - Two complementary tabular models (**FNN** and **XGBoost**) with unified preprocessing
 - Explainable AI (**SHAP**) for both local per-listing reasoning and global feature importance
 - Interactive dark-slate workspace with NYC coordinate map and borough/room filters
-- Preset scenarios and random dataset sampling for instant model testing
+- Preset scenarios (**Manhattan**, **Brooklyn**) and random dataset sampling (**Acak CSV**)
 - Artifact caching (`artifacts/`) for fast startup and reproducible evaluation
 
 ---
@@ -58,30 +60,17 @@ This project implements a **tabular machine learning and explainable AI web appl
 ### Dataset Information
 - **Source**: Kaggle — New York City Airbnb Open Data (`Airbnb_Open_Data.csv` inside `Airbnb_Open_Data.csv.zip`)
 - **Total Records**: >100,000 raw tabular rows (filtered to valid positive prices up to $2,000/night)
-- **Classes**: 3 price tiers (**Budget**, **Mid-Range**, **Premium**)
-- **Active Features**: 15 features (5 categorical + 10 numerical)
-- **Preprocessing**: Currency cleaning (`$` and `,`), borough typo normalization (`brookln` → `Brooklyn`, `manhatan` → `Manhattan`), median/mode imputation, `StandardScaler`, and `OneHotEncoder`
-
-### Class Distribution (Test Set Evaluation Sample)
-
-| Price Category | Test Samples | Role |
-|----------------|--------------|------|
-| **Budget** | 6,820 | Lower price tier |
-| **Mid-Range** | 6,824 | Middle price tier |
-| **Premium** | 6,827 | Upper price tier |
-| **Total** | **20,471** | Stratified evaluation split |
-
-### 📈 Preprocessing & Leakage Note
-- `service fee` is strongly correlated with listing `price` in `Airbnb_Open_Data.csv`, which contributes to the near-ceiling accuracy (~0.992–0.996) observed on the test split.
-- For production and evaluation defense, both the observed metrics and the strong influence of `service fee` and geographic coordinates (`lat`, `long`) are highlighted transparently.
+- **Classes**: 3 balanced quantile-based price tiers (**Budget**, **Mid-Range**, **Premium**)
+- **Active Features (14)**:
+  - **Categorical (5)**: `neighbourhood group`, `room type`, `instant_bookable`, `cancellation_policy`, `host_identity_verified`
+  - **Numerical (9)**: `lat`, `long`, `Construction year`, `minimum nights`, `number of reviews`, `reviews per month`, `review rate number`, `calculated host listings count`, `availability 365`
+- **Excluded Feature**: `service fee` (excluded to prevent target leakage because it correlates directly with listing `price`)
 
 ---
 
 ## 🏗️ Models Architecture
 
 ### 1️⃣ Feedforward Neural Network (FNN)
-
-**Architecture Overview:**
 ```text
 Input (Encoded Tabular Features)
     ↓
@@ -93,22 +82,11 @@ Dense(32, ReLU)
     ↓
 Dense(3, Softmax)
 ```
-
-**Key Features:**
-- Multi-layer perceptron trained on preprocessed numerical and one-hot encoded categorical features
-- `BatchNormalization` and `Dropout` to stabilize gradients and mitigate overfitting
-- `EarlyStopping` on validation loss
-
-**Training Configuration:**
-- Optimizer: Adam (`lr=1e-3`)
-- Loss: Sparse Categorical Crossentropy
-- Batch Size: 256 (up to 25 epochs with early stopping)
-
----
+- **Optimizer**: Adam (`lr=1e-3`)
+- **Loss**: `sparse_categorical_crossentropy`
+- **Batch Size**: 256 (up to 25 epochs with `EarlyStopping` on validation loss)
 
 ### 2️⃣ XGBoost Classifier
-
-**Architecture Overview:**
 ```text
 Input (Encoded Tabular Features)
     ↓
@@ -116,115 +94,90 @@ Gradient Boosted Decision Trees (multi:softprob)
     ↓
 Class Probabilities (Budget, Mid-Range, Premium)
 ```
-
-**Key Features:**
-- Multi-class gradient boosting (`n_estimators=250`, `max_depth=6`, `learning_rate=0.08`)
-- Subsampling (`subsample=0.85`, `colsample_bytree=0.85`)
-- Native compatibility with `shap.TreeExplainer`
+- **Hyperparameters**: `n_estimators=250`, `max_depth=6`, `learning_rate=0.08`, `subsample=0.85`, `colsample_bytree=0.85`
+- **Explainability**: Integrated with `shap.TreeExplainer` for fast local and global feature attribution
 
 ---
 
 ## 📊 Performance Comparison
 
-### 🏆 Overall Accuracy Comparison
+### 🏆 Final Benchmark (14 Features — Leakage-Free)
 
-| Model | Accuracy | Macro F1 | Precision | Recall | Artifacts |
-|-------|----------|----------|-----------|--------|-----------|
-| **XGBoost Classifier** | **0.996** | **0.996** | **0.996** | **0.996** | `xgb_model.joblib` |
-| **Feedforward Neural Network (FNN)** | 0.992 | 0.992 | 0.992 | 0.992 | `fnn_model.keras` |
+| Model | Accuracy | Macro F1 | Precision | Recall |
+|-------|----------|----------|-----------|--------|
+| **XGBoost Classifier** | **43.88% (0.4388)** | **0.4388** | **0.4389** | **0.4388** |
+| **Feedforward Neural Network (FNN)** | 33.66% (0.3366) | 0.3349 | 0.3370 | 0.3366 |
 
-### 📈 Performance Visualization
-```text
-Overall Accuracy
-XGBoost Classifier   ████████████████████████████████████████████████  99.6%
-FNN                  ███████████████████████████████████████████████   99.2%
-```
+### 🔬 Ablation Study: Impact of Removing `service fee`
 
-### 💻 Training & Global SHAP Insights
-- **FNN Accuracy Curve**: Train and validation accuracy converge rapidly near `1.0` across epochs (`0`–`24`).
-- **Global SHAP Importance**: `service fee` dominates global impact, followed by `lat`, `long`, `reviews per month`, and `number of reviews`.
+| Experiment Setup | FNN Accuracy | XGBoost Accuracy | XGB Macro F1 | Status |
+|------------------|--------------|------------------|--------------|--------|
+| **14 Features (without `service fee`)** | **33.66%** | **43.88%** | **0.439** | **Final Model (Clean)** |
+| 15 Features (with `service fee`) | 99.20% | 99.60% | 0.996 | Ablation Reference (Data Leakage) |
 
 ---
 
-## 🎯 Detailed Per-Class Confusion Matrix
+## 🎯 Confusion Matrix (14 Features)
 
 ### Feedforward Neural Network (FNN)
 
 | Actual \ Predicted | Budget | Mid-Range | Premium |
 |--------------------|--------|-----------|---------|
-| **Budget** | 6,788 | 32 | 0 |
-| **Mid-Range** | 38 | 6,733 | 53 |
-| **Premium** | 0 | 41 | 6,786 |
+| **Budget** | 2,648 | 1,837 | 2,335 |
+| **Mid-Range** | 2,652 | 1,873 | 2,299 |
+| **Premium** | 2,658 | 1,799 | 2,370 |
 
 ### XGBoost Classifier
 
 | Actual \ Predicted | Budget | Mid-Range | Premium |
 |--------------------|--------|-----------|---------|
-| **Budget** | 6,802 | 17 | 1 |
-| **Mid-Range** | 16 | 6,794 | 14 |
-| **Premium** | 1 | 33 | 6,793 |
+| **Budget** | 3,025 | 1,935 | 1,860 |
+| **Mid-Range** | 2,018 | 2,969 | 1,837 |
+| **Premium** | 1,952 | 1,887 | 2,988 |
 
 ---
 
-## 🔍 Error Analysis
+## 🔍 Results & Analysis
 
-### Confusion Patterns & Observations
-- **FNN total misclassifications**: 164 samples (highest cross-error between `Mid-Range` and `Premium` with 94 combined errors).
-- **XGBoost total misclassifications**: 82 samples (roughly half the error count of FNN, with balanced low off-diagonal counts).
-- **Sample Disagreement Case (`Budget` — `$302/malam`)**: On the inspected random sample, **XGBoost** correctly predicted **Budget** (`85.5%`), whereas **FNN** predicted **Mid-Range** (`98.9%`). Local SHAP for **Budget** showed positive push from `long` and `minimum nights` and negative pull from `service fee`.
+- **Why Accuracy Dropped from 99%+ to ~44%**: Removing `service fee` eliminated direct target leakage. Because nightly Airbnb prices depend heavily on unlisted factors (photos, interior quality, amenities, seasonality, exact neighborhood prestige), the remaining 14 tabular attributes carry substantial overlap across **Budget**, **Mid-Range**, and **Premium**.
+- **XGBoost Clearly Outperforms FNN**: On the clean 14-feature tabular dataset, **XGBoost** achieved **43.88%** accuracy (+10.22 percentage points over FNN's **33.66%**, which sits close to the 3-class random baseline of ~33.3%).
+- **Training Curve (FNN)**: Both training and validation accuracy plateaued flat near `~0.33–0.35`, showing that the MLP struggled to separate non-linear class boundaries from the 14 available features alone.
+- **Global SHAP Feature Importance (Top Features)**: After removing `service fee`, geographic coordinates and activity metrics took the lead:
+  1. `long` (Longitude)
+  2. `lat` (Latitude)
+  3. `reviews per month`
+  4. `availability 365`
+  5. `number of reviews`
+  6. `Construction year`
+  7. `minimum nights`
+  8. `review rate number`
+  9. `calculated host listings count`
+  10. `room type Private room`
 
 ### Strengths & Weaknesses
 
 | Model | Strengths | Weaknesses | Best Use Case |
 |-------|-----------|------------|---------------|
-| **XGBoost Classifier** | Highest accuracy (99.6%), lowest error count, fast exact/tree SHAP explanations | Tree-based decision boundaries only | Primary tabular classifier & XAI baseline |
-| **Feedforward Neural Network (FNN)** | Strong non-linear representation (99.2%), smooth probability calibration | Slower training & less direct SHAP than trees | Deep learning comparison & future multimodal fusion |
+| **XGBoost Classifier** | Highest clean accuracy (43.88%), clear class separation over baseline, fast tree SHAP explanations | Tree-based decision boundaries only | Primary tabular classifier & XAI baseline |
+| **Feedforward Neural Network (FNN)** | Smooth probability output, modular deep learning architecture | Accuracy plateaus near random baseline (~33.66%) on 14 overlapping tabular features | Deep learning comparison & future multimodal fusion |
 
 ---
 
 ## 🎨 Key Features
 
-### 🔮 Interactive Prediction & SHAP
-- Quick presets (**Manhattan**, **Brooklyn**) and random dataset sampling (**Acak CSV**)
-- Side-by-side probability bars for **FNN** and **XGBoost**
-- Local SHAP horizontal bar chart explaining each prediction
-
-### 📊 Benchmark & Metrics
-- Summary table for Accuracy, Macro F1, Precision, and Recall
-- Side-by-side confusion matrices, FNN accuracy curve, and global SHAP ranking
-
-### 🗺️ Map & Data Exploration
-- Interactive NYC map (`st.map`) and multi-filter exploration by borough, room type, and price range
+- **Interactive Dark-Slate Workspace**: Split layout with parameter controls on the left and NYC map, prediction badges, probability bars, and local SHAP chart on the right.
+- **Presets & Random Sampling**: Instant presets for **Manhattan**, **Brooklyn**, and random CSV rows (**Acak CSV**).
+- **Benchmark & Matrices**: Side-by-side confusion matrices, FNN training curve, and global SHAP importance chart.
+- **Map & Data Exploration**: Interactive NYC map (`st.map`) with multi-filter support (borough, room type, price range).
 
 ---
 
-## 🚀 Installation
+## 🚀 Installation & Usage
 
-### Prerequisites
-- Python 3.10 or higher
-- PDM package manager
-- Git
-
-### Step 1: Clone Repository
 ```bash
 git clone https://github.com/poppyy05/UAP_ML.git
 cd UAP_ML
-```
-
-### Step 2: Install Dependencies
-```bash
 pdm install
-```
-
-### Step 3: Dataset & Artifacts
-Place `Airbnb_Open_Data.csv.zip` (or `Airbnb_Open_Data.csv`) inside `data/`. Trained artifacts are stored in `artifacts/` (`fnn_model.keras`, `xgb_model.joblib`, `preprocessor.joblib`, `label_encoder.joblib`, `shap_sample.joblib`, `eda_sample.csv`, `metrics_summary.json`).
-
----
-
-## 💻 Usage
-
-### Running Locally
-```bash
 pdm run streamlit run src/app.py
 ```
 
@@ -235,19 +188,19 @@ The application opens in your browser at `http://localhost:8501`.
 ## 🌐 Live Demo
 
 - **GitHub Repository**: https://github.com/poppyy05/UAP_ML.git
-- **Streamlit Community Cloud**: `https://uap-ml-airbnb-nyc.streamlit.app/`
+- **Streamlit Community Cloud**: `<TEMPEL_LINK_LIVE_DEMO_KAMU>`
+
 ---
 
 ## 📁 Project Structure
 ```text
 UAP_ML/
-├── artifacts/                  # Saved models, preprocessor, SHAP sample & metrics
+├── artifacts/                  # Saved 14-feature models, preprocessor, SHAP sample & metrics
 ├── data/                       # Airbnb_Open_Data.csv.zip / CSV
 ├── src/
 │   └── app.py                  # Unified training, inference, SHAP & Streamlit UI
 ├── pyproject.toml              # PDM project configuration
-├── pdm.lock                    # Locked dependencies
-├── requirements.txt            # Deployment requirements (if used)
+├── requirements.txt            # Streamlit Cloud deployment dependencies
 ├── README.md                   # Project documentation
 └── .gitignore
 ```
@@ -256,21 +209,15 @@ UAP_ML/
 
 ## 🛠️ Technologies Used
 
-- ![Python](https://img.shields.io/badge/Python-3.10+-blue?logo=python)
-- ![Streamlit](https://img.shields.io/badge/Streamlit-1.37-red?logo=streamlit)
-- ![TensorFlow](https://img.shields.io/badge/TensorFlow-Keras-orange?logo=tensorflow)
-- ![XGBoost](https://img.shields.io/badge/XGBoost-ML-green)
-- ![scikit-learn](https://img.shields.io/badge/scikit--learn-Preprocessing-blue)
-- ![SHAP](https://img.shields.io/badge/SHAP-XAI-red)
-- ![PDM](https://img.shields.io/badge/PDM-Package_Manager-purple)
+Python 3.10+ · Streamlit · TensorFlow/Keras · XGBoost · scikit-learn · SHAP · Matplotlib · Seaborn · PDM
 
 ---
 
 ## 📈 Future Improvements
 
-1. Run sensitivity ablation excluding `service fee` to verify generalization without pricing metadata.
+1. Enrich features with listing descriptions (NLP/TF-IDF or embeddings) and amenities count to improve separation beyond the 14 tabular attributes.
 2. Add FNN local explanation (e.g., `KernelExplainer` on a small background set) for direct XAI parity.
-3. Embed exported PNG figures from `assets/` if additional static visual proof is desired.
+3. Experiment with hyperparameter tuning (`Optuna`) and target encoding for neighborhood granularity.
 
 ---
 
