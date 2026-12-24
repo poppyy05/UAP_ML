@@ -1,9 +1,9 @@
 streamlit==1.37.0
-pandas
 numpy
+pandas
 scikit-learn
 xgboost
-tensorflow
+tensorflow-cpu
 shap
 matplotlib
 seaborn
