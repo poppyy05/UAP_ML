@@ -235,7 +235,7 @@ The application opens in your browser at `http://localhost:8501`.
 ## 🌐 Live Demo
 
 - **GitHub Repository**: https://github.com/poppyy05/UAP_ML.git
-- **Streamlit Community Cloud**: `(https://uap-ml-airbnb-nyc.streamlit.app/)`
+- **Streamlit Community Cloud**: https://uap-ml-airbnb-nyc.streamlit.app/)
 
 ---
 
