@@ -1,0 +1,368 @@
+{
+  "raw_shape": {
+    "rows": 102599,
+    "cols": 26
+  },
+  "clean_shape": {
+    "rows": 102352,
+    "cols": 27
+  },
+  "price_thresholds_usd": [
+    435.0,
+    815.0
+  ],
+  "class_names": [
+    "Budget",
+    "Mid-Range",
+    "Premium"
+  ],
+  "num_features": [
+    "lat",
+    "long",
+    "Construction year",
+    "service fee",
+    "minimum nights",
+    "number of reviews",
+    "reviews per month",
+    "review rate number",
+    "calculated host listings count",
+    "availability 365"
+  ],
+  "cat_features": [
+    "neighbourhood group",
+    "room type",
+    "instant_bookable",
+    "cancellation_policy",
+    "host_identity_verified"
+  ],
+  "feature_names_encoded": [
+    "num__lat",
+    "num__long",
+    "num__Construction year",
+    "num__service fee",
+    "num__minimum nights",
+    "num__number of reviews",
+    "num__reviews per month",
+    "num__review rate number",
+    "num__calculated host listings count",
+    "num__availability 365",
+    "cat__neighbourhood group_Bronx",
+    "cat__neighbourhood group_Brooklyn",
+    "cat__neighbourhood group_Manhattan",
+    "cat__neighbourhood group_Queens",
+    "cat__neighbourhood group_Staten Island",
+    "cat__room type_Entire home/apt",
+    "cat__room type_Hotel room",
+    "cat__room type_Private room",
+    "cat__room type_Shared room",
+    "cat__instant_bookable_False",
+    "cat__instant_bookable_True",
+    "cat__cancellation_policy_flexible",
+    "cat__cancellation_policy_moderate",
+    "cat__cancellation_policy_strict",
+    "cat__host_identity_verified_unconfirmed",
+    "cat__host_identity_verified_verified"
+  ],
+  "num_stats": {
+    "lat": {
+      "min": 40.592,
+      "max": 40.8669,
+      "median": 40.7223
+    },
+    "long": {
+      "min": -74.0324,
+      "max": -73.7661,
+      "median": -73.9544
+    },
+    "Construction year": {
+      "min": 2003.0,
+      "max": 2022.0,
+      "median": 2012.0
+    },
+    "service fee": {
+      "min": 12.0,
+      "max": 238.0,
+      "median": 125.0
+    },
+    "minimum nights": {
+      "min": 1.0,
+      "max": 50.0,
+      "median": 3.0
+    },
+    "number of reviews": {
+      "min": 0.0,
+      "max": 232.0,
+      "median": 7.0
+    },
+    "reviews per month": {
+      "min": 0.02,
+      "max": 7.08,
+      "median": 0.74
+    },
+    "review rate number": {
+      "min": 1.0,
+      "max": 5.0,
+      "median": 3.0
+    },
+    "calculated host listings count": {
+      "min": 1.0,
+      "max": 186.0,
+      "median": 1.0
+    },
+    "availability 365": {
+      "min": 0.0,
+      "max": 404.0,
+      "median": 96.0
+    }
+  },
+  "cat_options": {
+    "neighbourhood group": [
+      "Bronx",
+      "Brooklyn",
+      "Manhattan",
+      "Queens",
+      "Staten Island"
+    ],
+    "room type": [
+      "Entire home/apt",
+      "Hotel room",
+      "Private room",
+      "Shared room"
+    ],
+    "instant_bookable": [
+      "False",
+      "True"
+    ],
+    "cancellation_policy": [
+      "flexible",
+      "moderate",
+      "strict"
+    ],
+    "host_identity_verified": [
+      "unconfirmed",
+      "verified"
+    ]
+  },
+  "fnn_metrics": {
+    "accuracy": 0.992,
+    "f1_macro": 0.992,
+    "precision_macro": 0.992,
+    "recall_macro": 0.992,
+    "confusion_matrix": [
+      [
+        6788,
+        32,
+        0
+      ],
+      [
+        38,
+        6733,
+        53
+      ],
+      [
+        0,
+        41,
+        6786
+      ]
+    ],
+    "classification_report": {
+      "Budget": {
+        "precision": 0.9944330501025491,
+        "recall": 0.9953079178885631,
+        "f1-score": 0.9948702916605598,
+        "support": 6820.0
+      },
+      "Mid-Range": {
+        "precision": 0.9892741698501323,
+        "recall": 0.986664712778429,
+        "f1-score": 0.9879677182685254,
+        "support": 6824.0
+      },
+      "Premium": {
+        "precision": 0.9922503289954672,
+        "recall": 0.9939944338655339,
+        "f1-score": 0.9931216156885702,
+        "support": 6827.0
+      },
+      "accuracy": 0.9919886668946314,
+      "macro avg": {
+        "precision": 0.9919858496493829,
+        "recall": 0.9919890215108421,
+        "f1-score": 0.9919865418725519,
+        "support": 20471.0
+      },
+      "weighted avg": {
+        "precision": 0.9919854102295316,
+        "recall": 0.9919886668946314,
+        "f1-score": 0.991986144736227,
+        "support": 20471.0
+      }
+    }
+  },
+  "xgb_metrics": {
+    "accuracy": 0.996,
+    "f1_macro": 0.996,
+    "precision_macro": 0.996,
+    "recall_macro": 0.996,
+    "confusion_matrix": [
+      [
+        6802,
+        17,
+        1
+      ],
+      [
+        16,
+        6794,
+        14
+      ],
+      [
+        1,
+        33,
+        6793
+      ]
+    ],
+    "classification_report": {
+      "Budget": {
+        "precision": 0.9975069658307669,
+        "recall": 0.9973607038123167,
+        "f1-score": 0.9974338294596378,
+        "support": 6820.0
+      },
+      "Mid-Range": {
+        "precision": 0.9926943308007014,
+        "recall": 0.9956037514654161,
+        "f1-score": 0.9941469124963418,
+        "support": 6824.0
+      },
+      "Premium": {
+        "precision": 0.9977967097532315,
+        "recall": 0.9950197744250769,
+        "f1-score": 0.9964063072973964,
+        "support": 6827.0
+      },
+      "accuracy": 0.9959943334473157,
+      "macro avg": {
+        "precision": 0.9959993354615665,
+        "recall": 0.9959947432342698,
+        "f1-score": 0.9959956830844586,
+        "support": 20471.0
+      },
+      "weighted avg": {
+        "precision": 0.9959993042760553,
+        "recall": 0.9959943334473157,
+        "f1-score": 0.9959954622494793,
+        "support": 20471.0
+      }
+    }
+  },
+  "fnn_history": {
+    "accuracy": [
+      0.8573,
+      0.9481,
+      0.9625,
+      0.9683,
+      0.9719,
+      0.974,
+      0.9772,
+      0.9789,
+      0.9807,
+      0.9807,
+      0.9831,
+      0.9836,
+      0.9848,
+      0.9854,
+      0.9857,
+      0.9869,
+      0.9867,
+      0.9876,
+      0.9881,
+      0.9879,
+      0.988,
+      0.9883,
+      0.9888,
+      0.9897,
+      0.9899
+    ],
+    "val_accuracy": [
+      0.972,
+      0.9826,
+      0.9865,
+      0.9867,
+      0.986,
+      0.9864,
+      0.9866,
+      0.9872,
+      0.9898,
+      0.989,
+      0.9903,
+      0.9906,
+      0.9908,
+      0.9884,
+      0.9897,
+      0.9899,
+      0.9912,
+      0.991,
+      0.9914,
+      0.9919,
+      0.9921,
+      0.9919,
+      0.9915,
+      0.9916,
+      0.9913
+    ],
+    "loss": [
+      0.3302,
+      0.1275,
+      0.0957,
+      0.0823,
+      0.0731,
+      0.0677,
+      0.0615,
+      0.0575,
+      0.0542,
+      0.0522,
+      0.0482,
+      0.046,
+      0.0441,
+      0.0415,
+      0.0419,
+      0.0387,
+      0.0401,
+      0.037,
+      0.0359,
+      0.0364,
+      0.0363,
+      0.0346,
+      0.0339,
+      0.0322,
+      0.0319
+    ],
+    "val_loss": [
+      0.0974,
+      0.0622,
+      0.0502,
+      0.0447,
+      0.0431,
+      0.041,
+      0.0409,
+      0.0362,
+      0.0331,
+      0.0335,
+      0.0305,
+      0.0289,
+      0.0288,
+      0.0323,
+      0.0287,
+      0.0276,
+      0.0262,
+      0.0253,
+      0.0255,
+      0.0249,
+      0.023,
+      0.0237,
+      0.0243,
+      0.0243,
+      0.023
+    ]
+  }
+}
